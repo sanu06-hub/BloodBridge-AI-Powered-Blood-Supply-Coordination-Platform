@@ -47,7 +47,7 @@ The platform helps hospitals raise emergency blood requests, uses AI to prioriti
 ### 🔔 Real-Time Donor Alerts
 - Compatible donors receive notifications for matching blood requests.
 - City-based matching is prioritized.
-- Critical requests can fall back to eligible donors outside the local city.
+- If no eligible donor is found in the request's city, the system falls back to eligible donors elsewhere.
 - Notifications can be marked as read.
 
 ### ✨ BloodBridge AI Assistant
@@ -70,6 +70,8 @@ BloodBridge supports three main roles:
 | **Donor** | Manage availability, check eligibility, schedule donations, view alerts, use AI donation coach |
 | **Hospital Staff** | Create emergency blood requests, view requests, run AI triage, mark requests fulfilled |
 | **Blood Bank Manager** | View and update blood inventory |
+
+> **Note:** The "admin" role exists as an internal role and cannot be selected at signup.
 
 ---
 
@@ -185,7 +187,7 @@ git clone <your-repository-url>
 cd BloodBridge
 ```
 
-### 2. Install dependencies
+### 3. Install dependencies
 
 Using npm:
 
@@ -199,7 +201,7 @@ Or using Bun:
 bun install
 ```
 
-### 3. Configure environment variables
+### 4. Configure environment variables
 
 Create a `.env` file in the project root.
 
@@ -209,11 +211,20 @@ VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
 
 SUPABASE_URL=your_supabase_project_url
 SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
+SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+LOVABLE_API_KEY=your_lovable_api_key
+LOVABLE_CRON_SECRET=your_lovable_cron_secret
 ```
 
 Do **not** commit secret keys or private credentials to GitHub.
 
-### 4. Start the development server
+> **Note:** `LOVABLE_API_KEY` is required for AI triage, the AI assistant, and the donor coach features.
+
+### 4. Run database migrations
+
+Run the SQL files in `supabase/migrations/` (in order) on your Supabase project. This also creates the demo seed data for inventory, blood drives, and blood requests.
+
+### 5. Start the development server
 
 ```bash
 npm run dev
@@ -253,6 +264,8 @@ The application uses Supabase/PostgreSQL tables for core platform data, includin
 - `blood_drives`
 
 Supabase Realtime is used for live updates to requests, inventory, and notifications.
+
+> **Note:** Inventory, requests and drives shown in the app are demo seed data.
 
 ---
 
@@ -321,7 +334,7 @@ This keeps important blood requests, inventory levels, and donor notifications u
 
 ## 🤖 AI Architecture
 
-AI functionality is implemented through server-side functions.
+AI functionality is implemented through server-side functions. AI calls go through the Lovable AI Gateway (Gemini), and the provider can be swapped in `src/lib/ai-gateway.server.ts`.
 
 ### AI Triage
 
@@ -376,7 +389,7 @@ npm run build
 Preview the production build:
 
 ```bash
-npm run start
+npm run preview
 ```
 
 Run linting:
@@ -389,11 +402,9 @@ npm run lint
 
 ## 🔒 Security Notes
 
-- Authentication is handled through Supabase Auth.
-- Authenticated routes require a valid Supabase user session.
-- AI server functions use authenticated middleware.
-- Environment variables should be kept private.
-- Database access should be protected using appropriate Supabase Row Level Security (RLS) policies.
+- Row Level Security is enabled on all tables.
+- Roles are assigned only by a server-side trigger and only donor, hospital or bloodbank can be chosen at signup.
+- Secrets are kept in .env which is git-ignored.
 - The application should not be treated as a replacement for professional medical judgment or official blood-bank procedures.
 
 ---
@@ -414,6 +425,12 @@ Possible future enhancements:
 - 🧾 Blood request history and audit logs
 - 🔐 More granular role-based permissions
 - 📊 Admin control panel
+
+---
+
+## 📸 Screenshots
+
+<!-- TODO: Add screenshots here -->
 
 ---
 
