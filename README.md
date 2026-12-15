@@ -187,7 +187,7 @@ git clone <your-repository-url>
 cd BloodBridge
 ```
 
-### 3. Install dependencies
+### 2. Install dependencies
 
 Using npm:
 
@@ -201,7 +201,7 @@ Or using Bun:
 bun install
 ```
 
-### 4. Configure environment variables
+### 3. Configure environment variables
 
 Create a `.env` file in the project root.
 
@@ -214,11 +214,14 @@ SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
 SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
 LOVABLE_API_KEY=your_lovable_api_key
 LOVABLE_CRON_SECRET=your_lovable_cron_secret
+LOVABLE_CRON_SECRET_PREVIOUS=your_previous_lovable_cron_secret
 ```
 
 Do **not** commit secret keys or private credentials to GitHub.
 
 > **Note:** `LOVABLE_API_KEY` is required for AI triage, the AI assistant, and the donor coach features.
+
+All listed variables are read by the application; no uncertain variables were identified.
 
 ### 4. Run database migrations
 
@@ -406,6 +409,15 @@ npm run lint
 - Roles are assigned only by a server-side trigger and only donor, hospital or bloodbank can be chosen at signup.
 - Secrets are kept in .env which is git-ignored.
 - The application should not be treated as a replacement for professional medical judgment or official blood-bank procedures.
+
+---
+
+## ⚠️ Known Limitations
+
+- All logged-in users can read all blood requests, including patient names and clinical notes.
+- User roles are readable by all logged-in users.
+- AI features depend on the Lovable AI Gateway.
+- Inventory, requests, and drives are demo seed data.
 
 ---
 
